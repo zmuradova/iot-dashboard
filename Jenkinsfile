@@ -7,8 +7,10 @@ pipeline {
     environment {
         IMAGE     = 'iot-dashboard'
         CONTAINER = 'iot-dashboard'
-        HOST_PORT = '5000'
+        HOST_PORT = '5050'
         MQTT_HOST = '192.168.232.253'
+        // Jenkins on macOS has a minimal PATH; make docker/python3/curl findable
+        PATH      = "/opt/homebrew/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin:${env.PATH}"
     }
     stages {
         stage('Checkout') {
