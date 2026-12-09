@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+knowledge.json
+rag_context.md
