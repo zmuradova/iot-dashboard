@@ -15,3 +15,4 @@ Flask + MQTT dashboard for Arduino UNO R4 WiFi sensors (`arduino/thermo|distance
 
 ## Jenkins
 Pipeline job -> "Pipeline script from SCM" -> this GitHub repo. The Jenkins agent needs python3, docker and curl.
+
