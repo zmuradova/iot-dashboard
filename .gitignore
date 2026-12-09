@@ -5,3 +5,4 @@ __pycache__/
 .env
 knowledge.json
 rag_context.md
+.aider*
