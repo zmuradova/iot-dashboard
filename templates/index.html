@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino IoT Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1c1e21; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; border-bottom: 1px solid #ddd; }
+  h1 { font-size: 1.2rem; margin: 0; }
+  #status { padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+  .on { background: #d9f2e0; color: #176b34; }
+  .off { background: #fbdada; color: #9b1c1c; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding: 24px; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size: .95rem; margin: 0 0 8px; color: #555; }
+  .row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 1.05rem; }
+  .row span:first-child { color: #777; }
+  .empty { color: #999; font-style: italic; }
+  .ts { margin-top: 8px; font-size: .75rem; color: #999; }
+  footer { padding: 0 24px 24px; font-size: .8rem; color: #888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Arduino UNO R4 WiFi — Live Sensors</h1>
+  <span id="status" class="off">MQTT: connecting…</span>
+</header>
+<main id="cards"></main>
+<footer id="footer"></footer>
+<script>
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;   // textContent: no HTML injection
+  return e;
+}
+function render(data) {
+  const status = document.getElementById("status");
+  status.textContent = "MQTT: " + (data.connected ? "connected" : "disconnected");
+  status.className = data.connected ? "on" : "off";
+  const cards = document.getElementById("cards");
+  cards.replaceChildren();
+  for (const [topic, item] of Object.entries(data.sensors)) {
+    const card = el("div", "card");
+    card.appendChild(el("h2", null, topic));
+    if (!item) {
+      card.appendChild(el("div", "empty", "No data yet"));
+    } else {
+      for (const [k, v] of Object.entries(item.values)) {
+        const row = el("div", "row");
+        row.appendChild(el("span", null, k));
+        row.appendChild(el("span", null, typeof v === "object" ? JSON.stringify(v) : String(v)));
+        card.appendChild(row);
+      }
+      const age = Math.max(0, Math.round(data.server_time - item.timestamp));
+      card.appendChild(el("div", "ts", "updated " + age + "s ago"));
+    }
+    cards.appendChild(card);
+  }
+  document.getElementById("footer").textContent =
+    "Rejected messages: " + data.errors + (data.last_error ? " (last: " + data.last_error + ")" : "");
+}
+async function poll() {
+  try {
+    const r = await fetch("/api/data", { cache: "no-store" });
+    render(await r.json());
+  } catch (e) {
+    const s = document.getElementById("status");
+    s.textContent = "Dashboard server unreachable";
+    s.className = "off";
+  }
+}
+poll();
+setInterval(poll, 1000);
+</script>
+</body>
+</html>
