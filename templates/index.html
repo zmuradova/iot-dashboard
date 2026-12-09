@@ -25,6 +25,7 @@
 <header>
   <h1>Arduino UNO R4 WiFi — Live Sensors</h1>
   <span id="status" class="off">MQTT: connecting…</span>
+  <span id="last-updated" class="ts">Last updated: N/A</span>
 </header>
 <main id="cards"></main>
 <footer id="footer"></footer>
@@ -39,6 +40,8 @@ function render(data) {
   const status = document.getElementById("status");
   status.textContent = "MQTT: " + (data.connected ? "connected" : "disconnected");
   status.className = data.connected ? "on" : "off";
+  const lastUpdated = document.getElementById("last-updated");
+  lastUpdated.textContent = "Last updated: " + new Date(data.server_time * 1000).toLocaleString();
   const cards = document.getElementById("cards");
   cards.replaceChildren();
   for (const [topic, item] of Object.entries(data.sensors)) {
